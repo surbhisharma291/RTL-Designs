@@ -1,17 +1,9 @@
 `timescale 1ns/1ps
 
 module tb_fifo;
-
-    // =========================================================
-    // PARAMETERS
-    // =========================================================
     parameter DATA_WIDTH = 8;
     parameter DEPTH      = 16;
 
-
-    // =========================================================
-    // TESTBENCH SIGNALS
-    // =========================================================
     logic                  clk;
     logic                  rst_n;
 
@@ -23,10 +15,6 @@ module tb_fifo;
     logic                  full;
     logic                  empty;
 
-
-    // =========================================================
-    // DUT
-    // =========================================================
     fifo #(
         .DATA_WIDTH(DATA_WIDTH),
         .DEPTH(DEPTH)
@@ -43,11 +31,6 @@ module tb_fifo;
         .empty (empty)
     );
 
-
-    // =========================================================
-    // CLOCK GENERATION
-    // 10 ns clock period = 100 MHz
-    // =========================================================
     initial begin
         clk = 0;
 
@@ -55,9 +38,6 @@ module tb_fifo;
     end
 
 
-    // =========================================================
-    // VARIABLES FOR TESTING
-    // =========================================================
     integer pass_count;
     integer fail_count;
 
@@ -66,9 +46,7 @@ module tb_fifo;
     logic [DATA_WIDTH-1:0] expected_data;
 
 
-    // =========================================================
     // TASK: RESET FIFO
-    // =========================================================
     task reset_fifo;
         begin
 
@@ -84,17 +62,14 @@ module tb_fifo;
             @(posedge clk);
 
             $display("");
-            $display("========================================");
             $display("FIFO RESET COMPLETE");
-            $display("========================================");
 
         end
     endtask
 
 
-    // =========================================================
     // TASK: WRITE ONE DATA ITEM
-    // =========================================================
+
     task write_fifo(input logic [DATA_WIDTH-1:0] data);
         begin
 
@@ -115,9 +90,7 @@ module tb_fifo;
     endtask
 
 
-    // =========================================================
     // TASK: READ ONE DATA ITEM
-    // =========================================================
     task read_fifo(output logic [DATA_WIDTH-1:0] data);
         begin
 
@@ -141,9 +114,7 @@ module tb_fifo;
     endtask
 
 
-    // =========================================================
     // TASK: CHECK READ DATA
-    // =========================================================
     task check_read(input logic [DATA_WIDTH-1:0] expected);
         begin
 
@@ -172,9 +143,7 @@ module tb_fifo;
     endtask
 
 
-    // =========================================================
     // TASK: CHECK EMPTY
-    // =========================================================
     task check_empty;
         begin
 
@@ -197,9 +166,7 @@ module tb_fifo;
     endtask
 
 
-    // =========================================================
     // TASK: CHECK FULL
-    // =========================================================
     task check_full;
         begin
 
@@ -222,45 +189,33 @@ module tb_fifo;
     endtask
 
 
-    // =========================================================
     // MAIN TEST
-    // =========================================================
     initial begin
 
         pass_count = 0;
         fail_count = 0;
 
-        // -----------------------------------------------------
         // Initial values
-        // -----------------------------------------------------
         rst_n = 0;
         wr_en = 0;
         rd_en = 0;
         wdata = 0;
 
 
-        // =====================================================
         // TEST 1 : RESET
-        // =====================================================
 
         $display("");
-        $display("########################################");
         $display("TEST 1 : RESET");
-        $display("########################################");
 
         reset_fifo();
 
         check_empty();
 
 
-        // =====================================================
         // TEST 2 : SINGLE WRITE / READ
-        // =====================================================
 
         $display("");
-        $display("########################################");
         $display("TEST 2 : SINGLE WRITE / READ");
-        $display("########################################");
 
         write_fifo(8'd55);
 
@@ -269,14 +224,10 @@ module tb_fifo;
         check_empty();
 
 
-        // =====================================================
         // TEST 3 : MULTIPLE WRITE / FIFO ORDER
-        // =====================================================
 
         $display("");
-        $display("########################################");
         $display("TEST 3 : MULTIPLE WRITE / FIFO ORDER");
-        $display("########################################");
 
         write_fifo(8'd10);
         write_fifo(8'd20);
@@ -291,14 +242,10 @@ module tb_fifo;
         check_empty();
 
 
-        // =====================================================
         // TEST 4 : READ WHEN EMPTY
-        // =====================================================
 
         $display("");
-        $display("########################################");
         $display("TEST 4 : READ WHEN EMPTY");
-        $display("########################################");
 
         check_empty();
 
@@ -330,14 +277,10 @@ module tb_fifo;
         end
 
 
-        // =====================================================
         // TEST 5 : FILL FIFO COMPLETELY
-        // =====================================================
 
         $display("");
-        $display("########################################");
         $display("TEST 5 : FILL FIFO");
-        $display("########################################");
 
         for (i = 0; i < DEPTH; i = i + 1) begin
 
@@ -348,14 +291,10 @@ module tb_fifo;
         check_full();
 
 
-        // =====================================================
         // TEST 6 : WRITE WHEN FULL
-        // =====================================================
 
         $display("");
-        $display("########################################");
         $display("TEST 6 : WRITE WHEN FULL");
-        $display("########################################");
 
         write_fifo(8'hFF);
 
@@ -375,14 +314,10 @@ module tb_fifo;
         end
 
 
-        // =====================================================
         // TEST 7 : READ ALL DATA
-        // =====================================================
 
         $display("");
-        $display("########################################");
         $display("TEST 7 : READ ALL DATA");
-        $display("########################################");
 
         for (i = 0; i < DEPTH; i = i + 1) begin
 
@@ -393,14 +328,10 @@ module tb_fifo;
         check_empty();
 
 
-        // =====================================================
         // TEST 8 : SIMULTANEOUS READ AND WRITE
-        // =====================================================
 
         $display("");
-        $display("########################################");
         $display("TEST 8 : SIMULTANEOUS READ / WRITE");
-        $display("########################################");
 
 
         // Put some data into FIFO
@@ -452,14 +383,10 @@ module tb_fifo;
         check_empty();
 
 
-        // =====================================================
         // TEST 9 : MIXED OPERATIONS
-        // =====================================================
 
         $display("");
-        $display("########################################");
         $display("TEST 9 : MIXED OPERATIONS");
-        $display("########################################");
 
         write_fifo(8'd11);
         write_fifo(8'd22);
@@ -476,14 +403,10 @@ module tb_fifo;
         check_empty();
 
 
-        // =====================================================
         // FINAL RESULT
-        // =====================================================
 
         $display("");
-        $display("========================================");
         $display("             TEST SUMMARY");
-        $display("========================================");
 
         $display("PASS COUNT = %0d", pass_count);
         $display("FAIL COUNT = %0d", fail_count);
@@ -491,17 +414,13 @@ module tb_fifo;
         if (fail_count == 0) begin
 
             $display("");
-            $display("****************************************");
             $display("       ALL TESTS PASSED !!!");
-            $display("****************************************");
 
         end
         else begin
 
             $display("");
-            $display("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
             $display("       SOME TESTS FAILED");
-            $display("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
 
         end
 
@@ -512,10 +431,6 @@ module tb_fifo;
 
     end
 
-
-    // =========================================================
-    // WAVEFORM
-    // =========================================================
     initial begin
 
         $dumpfile("waveform.vcd");
@@ -525,13 +440,9 @@ module tb_fifo;
     end
 
 
-// =========================================================
 // SYSTEMVERILOG ASSERTIONS
-// =========================================================
 
-// ---------------------------------------------------------
 // A1: During reset, FIFO count must be zero
-// ---------------------------------------------------------
 assert property (
     @(posedge clk)
     !rst_n |-> (dut.count == 0)
@@ -539,9 +450,7 @@ assert property (
 else $error("A1 FAILED: FIFO count is not zero during reset");
 
 
-// ---------------------------------------------------------
 // A2: During reset, FIFO must be empty
-// ---------------------------------------------------------
 assert property (
     @(posedge clk)
     !rst_n |-> empty
@@ -549,9 +458,7 @@ assert property (
 else $error("A2 FAILED: FIFO is not EMPTY during reset");
 
 
-// ---------------------------------------------------------
 // A3: During reset, FIFO must not be full
-// ---------------------------------------------------------
 assert property (
     @(posedge clk)
     !rst_n |-> !full
@@ -559,9 +466,7 @@ assert property (
 else $error("A3 FAILED: FIFO is FULL during reset");
 
 
-// ---------------------------------------------------------
 // A4: EMPTY must mean count == 0
-// ---------------------------------------------------------
 assert property (
     @(posedge clk)
     empty |-> (dut.count == 0)
@@ -569,9 +474,7 @@ assert property (
 else $error("A4 FAILED: EMPTY=1 but count is not zero");
 
 
-// ---------------------------------------------------------
 // A5: FULL must mean count == DEPTH
-// ---------------------------------------------------------
 assert property (
     @(posedge clk)
     full |-> (dut.count == DEPTH)
@@ -579,9 +482,7 @@ assert property (
 else $error("A5 FAILED: FULL=1 but count != DEPTH");
 
 
-// ---------------------------------------------------------
 // A6: FIFO cannot be FULL and EMPTY at the same time
-// ---------------------------------------------------------
 assert property (
     @(posedge clk)
     !(full && empty)
@@ -589,9 +490,7 @@ assert property (
 else $error("A6 FAILED: FIFO is FULL and EMPTY simultaneously");
 
 
-// ---------------------------------------------------------
 // A7: Count must never exceed DEPTH
-// ---------------------------------------------------------
 assert property (
     @(posedge clk)
     dut.count <= DEPTH
@@ -599,12 +498,8 @@ assert property (
 else $error("A7 FAILED: FIFO count exceeded DEPTH");
 
 
-// ---------------------------------------------------------
 // A8: Count can never be negative
-// ---------------------------------------------------------
-// count is an unsigned logic vector, but this assertion
-// still documents the FIFO requirement.
-// ---------------------------------------------------------
+
 assert property (
     @(posedge clk)
     dut.count >= 0
